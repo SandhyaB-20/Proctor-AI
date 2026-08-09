@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProctorAI - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/glass.css?v=2" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar navbar-dark mb-4">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1 fw-bold">ProctorAI Dashboard</span>
+            <div class="d-flex align-items-center">
+                <span class="navbar-text text-white me-3" id="username-display"></span>
+                <button class="btn btn-light btn-sm fw-bold text-primary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container dashboard-container">
+        <h3 class="fw-bold mb-4" style="color: var(--primary-color);">Available Exams</h3>
+        <div id="exam-list" class="row">
+            <!-- Exams will be loaded here -->
+        </div>
+    </div>
+
+    <script src="/js/auth.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            document.getElementById('username-display').innerText = `Welcome, ${user.username}`;
+
+            loadExams();
+        });
+
+        async function loadExams() {
+            const response = await fetch('/api/exams');
+            const exams = await response.json();
+            const list = document.getElementById('exam-list');
+
+            exams.forEach(exam => {
+                const card = `
+                    <div class="col-md-4 mb-4">
+                        <div class="glass-card h-100">
+                            <h5 class="card-title fw-bold text-dark mb-3">${exam.title}</h5>
+                            <div class="d-flex justify-content-between mb-3 text-muted">
+                                <span><i class="bi bi-clock"></i> ${exam.durationMinutes} mins</span>
+                                <span><i class="bi bi-question-circle"></i> ${exam.totalQuestions} Qs</span>
+                            </div>
+                            <p class="card-text text-muted small">Comprehensive assessment testing your knowledge.</p>
+                            <div class="d-grid mt-4">
+                                <a href="/exam.html?id=${exam.id}" class="glass-btn text-center text-decoration-none">Start Exam</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.innerHTML += card;
+            });
+        }
+    </script>
+</body>
+
+</html>
